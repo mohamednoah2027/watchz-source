@@ -170,19 +170,6 @@ public class WatchzModule extends ReactContextBaseJavaModule implements Activity
 
     // ---------------------------------------------------------------- viewer
 
-    /** Opens the watch-only viewer screen (the same activity the Java app uses). */
-    @ReactMethod
-    public void watch(String host, int port, int voicePort, String token) {
-        Activity act = getCurrentActivity();
-        if (act == null) return;
-        Intent i = new Intent(act, ScreenViewActivity.class);
-        i.putExtra(ScreenViewActivity.EX_HOST, host);
-        i.putExtra(ScreenViewActivity.EX_PORT, port);
-        i.putExtra(ScreenViewActivity.EX_VPORT, voicePort);
-        i.putExtra(ScreenViewActivity.EX_TOKEN, token);
-        act.startActivity(i);
-    }
-
     /** Opens the QR scanner (same zxing library the Java app uses) and returns the code. */
     @ReactMethod
     public void scanQr(Promise promise) {
