@@ -1,0 +1,42 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.wotchz.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.wotchz.app"
+        minSdk 26
+        targetSdk 33
+        versionCode 29
+        versionName "3.8"
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getProperty("user.home") + "/wotchz-keys/wotchz-release.jks")
+            storePassword System.getenv("WZ_STORE_PASS") ?: ""
+            keyAlias "wotchz"
+            keyPassword System.getenv("WZ_KEY_PASS") ?: ""
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    lintOptions { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.media3:media3-exoplayer:1.1.1'
+    implementation 'androidx.media3:media3-ui:1.1.1'
+    implementation 'com.google.zxing:core:3.5.2'
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+}

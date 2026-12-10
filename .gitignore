@@ -1,0 +1,22 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Android Studio
+.idea/
+*.iml
+captures/
+
+# React Native
+node_modules/
+*.jsbundle
+
+# Python
+__pycache__/
+*.pyc
+.venv/

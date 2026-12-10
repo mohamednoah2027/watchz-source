@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#060B22">
+<title>watchz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="top">
+  <div class="brand"><i></i><span>watchz</span></div>
+  <button id="langBtn" class="pill" type="button">EN</button>
+</header>
+
+<main>
+  <section id="s-perm" class="screen">
+    <h2 id="permTitle">صلاحيات التطبيق</h2>
+    <p id="permSub" class="sub center">التطبيق محتاج الأذونات دي عشان يشتغل صح. الموافقة مرة واحدة بس.</p>
+    <div class="permlist">
+      <div class="perm">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor"/></svg></span>
+        <span class="meta"><b id="permMediaName">الفيديوهات</b><small id="permMediaWhy">عشان تختار الفيديو اللي هتبثه</small></span>
+        <span class="state" id="permMediaState">—</span>
+      </div>
+      <div class="perm">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="12" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M15 11l6-3v8l-6-3v-2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="meta"><b id="permCamName">الكاميرا</b><small id="permCamWhy">عشان تمسح كود الدخول</small></span>
+        <span class="state" id="permCamState">—</span>
+      </div>
+      <div class="perm">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9a13 13 0 0 1 16 0M7 12.5a9 9 0 0 1 10 0M10 16a5 5 0 0 1 4 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg></span>
+        <span class="meta"><b id="permNearbyName">الأجهزة القريبة</b><small id="permNearbyWhy">عشان التطبيق يعمل شبكة ويوصل عليها</small></span>
+        <span class="state" id="permNearbyState">—</span>
+      </div>
+      <div class="perm">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="meta"><b id="permFilesName">كل الملفات</b><small id="permFilesWhy">عشان يشوف كل الفيديوهات على الموبايل</small></span>
+        <span class="state" id="permFilesState">—</span>
+      </div>
+    </div>
+    <button id="permFilesBtn" class="ghost small" type="button" style="margin:0 0 10px"><span id="permFilesBtnLbl">افتح إعدادات كل الملفات</span></button>
+    <button id="permAsk" class="cta" type="button"><span id="permAskLbl">اسمح للكل</span></button>
+    <button id="permSettings" class="ghost small" type="button"><span id="permSettingsLbl">إعدادات التطبيق</span></button>
+    <button id="permSkip" class="linkbtn" type="button"><span id="permSkipLbl">كمّل من غير</span></button>
+  </section>
+
+  <section id="s-home" class="screen active">
+    <div class="hero">
+      <img src="logo.png" alt="watchz" class="herologo">
+      <h1 id="homeTitle" class="title">شاهدوا مع بعض</h1>
+      <p id="homeSub" class="sub">موبايل واحد يبعت، والباقي يشاهدوا. من غير نت ومن غير راوتر.</p>
+    </div>
+    <div class="cards">
+      <button class="card send" data-go="share" type="button">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M12 5l-6 6M12 5l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <b id="lblSend">أنا المُرسِل</b>
+        <small id="lblSendSub">أختار الفيديو وأعمل كود</small>
+      </button>
+      <button class="card recv" data-go="recv" type="button">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M12 19l-6-6M12 19l6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <b id="lblRecv">أنا المُستَقبِل</b>
+        <small id="lblRecvSub">أمسح الكود وأشاهد</small>
+      </button>
+    </div>
+    <p id="homeHint" class="hint">المرسل يشغّل الشبكة من موبايله، والباقي يدخل عليها من الكود.</p>
+    <button id="openPerm" class="linkbtn" type="button"><span id="permsLinkLbl">الصلاحيات</span></button>
+  </section>
+
+  <section id="s-share" class="screen">
+    <button class="back" data-go="home" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="shareTitle">مشاركة الشاشة</h2>
+    <p id="shareSub" class="sub center"></p>
+    <div class="steps">
+      <div class="step"><b>1</b><span id="shS1"></span></div>
+      <div class="step"><b>2</b><span id="shS2"></span></div>
+      <div class="step"><b>3</b><span id="shS3"></span></div>
+    </div>
+    <button id="dndBtn" class="ghost" type="button" style="font-size:13px;padding:12px"><span id="dndLbl"></span></button>
+    <button id="lanToggle" class="ghost" type="button" style="font-size:12px;padding:11px"><span id="lanLbl">هوت سبوت تلقائي (دوس لو عايز نفس الواي فاي)</span></button>
+    <button id="shareGo" class="cta" type="button"><span id="shareGoLbl"></span></button>
+    <button id="fileModeBtn" class="linkbtn" type="button"><span id="fileModeLbl"></span></button>
+  </section>
+
+  <section id="s-send" class="screen">
+    <button class="back" data-go="share" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="sendTitle">اختار نوع البث</h2>
+    <div class="pickrow">
+      <button id="pickPhone" class="ghost grow" type="button">
+        <span class="plus">+</span><span id="pickPhoneLbl">من فيديوهات الموبايل</span>
+      </button>
+      <button id="pickFiles" class="ghost slim" type="button">
+        <span id="pickFilesLbl">من الملفات</span>
+      </button>
+    </div>
+    <div class="urlrow">
+      <input id="urlInput" class="urlinput" type="text" inputmode="url" autocomplete="off" dir="ltr" placeholder="Paste a video link (mp4)">
+      <button id="urlAdd" class="ghost slim" type="button"><span id="urlAddLbl">إضافة لينك</span></button>
+    </div>
+    <div id="fileList" class="filelist"></div>
+    <button id="goQr" class="cta" type="button" disabled><span id="goQrLbl">اعمل الكود</span></button>
+  </section>
+
+  <section id="s-qr" class="screen">
+    <h2 id="qrTitle">الكود جاهز</h2>
+    <p id="qrSub" class="sub center">خلي أصحابك يمسحوا الكود من جوّه التطبيق</p>
+    <div class="qrcard"><img id="qrImg" alt="QR"></div>
+    <div class="netbox" id="netBox">
+      <div class="row"><span id="netLbl">الشبكة</span><b id="netSsid">-</b></div>
+      <div class="row"><span id="passLbl">الباسورد</span><b id="netPass">-</b></div>
+    </div>
+    <p id="shareStatus" class="sub center"></p>
+    <button id="testBtn" class="ghost small" type="button"><span id="testLbl"></span></button>
+    <button id="dndBtn2" class="ghost small" type="button"><span id="dndLbl2"></span></button>
+    <div class="live"><span class="pulse"></span><b id="count">0</b><span id="liveLbl">متصل</span></div>
+    <button id="showBtn" class="cta" type="button" style="display:none"><span id="showBtnLbl">▶ ابدأ العرض</span></button>
+    <button id="stopBtn" class="cta danger" type="button"><span id="stopLbl">إيقاف البث</span></button>
+  </section>
+
+  <section id="s-recv" class="screen">
+    <button class="back" data-go="home" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="recvTitle">امسح الكود</h2>
+    <p id="recvSub" class="sub center">الكود اللي على موبايل صاحبك</p>
+    <div class="scanwrap">
+      <span class="halo"></span>
+      <button id="scanBtn" class="scanbtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 9V6a2 2 0 0 1 2-2h3M20 9V6a2 2 0 0 0-2-2h-3M4 15v3a2 2 0 0 0 2 2h3M20 15v3a2 2 0 0 1-2 2h-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="steps">
+      <div class="step"><b>1</b><span id="st1">افتح التطبيق عند صاحبك واختار «أنا المُرسِل»</span></div>
+      <div class="step"><b>2</b><span id="st2">هو يعمل كود ويخليك تمسحه</span></div>
+      <div class="step"><b>3</b><span id="st3">وافق على الشبكة اللي هتظهرلك، والبث يبدأ</span></div>
+    </div>
+  </section>
+
+  <section id="s-picker" class="screen">
+    <button class="back" data-go="backsend" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="pickerTitle">فيديوهات الموبايل</h2>
+    <p id="pickerSub" class="sub center">دوس على الفيديو عشان تضيفه للبث</p>
+    <div id="videoList" class="filelist"></div>
+    <div id="pickReason" class="reason"></div>
+    <div id="pickDiag" class="diag"></div>
+    <button id="pickPermBtn" class="cta" type="button" style="display:none"><span id="pickPermLbl">اسمح بالوصول للفيديوهات</span></button>
+    <button id="browseBtn" class="cta" type="button" style="display:none;margin-top:8px"><span id="browsePhoneLbl">اتصفح الفون</span></button>
+    <button id="pickFilesBtn" class="ghost slim" type="button" style="display:none;margin:8px auto 0"><span id="openFilesLbl">افتح من الملفات</span></button>
+    <button id="pickerDone" class="cta" type="button"><span id="pickerDoneLbl">تم</span></button>
+  </section>
+
+  <section id="s-files" class="screen">
+    <button class="back" data-go="backfiles" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="filesTitle">الملفات</h2>
+    <p id="filesPath" class="sub center" dir="ltr">/storage/emulated/0</p>
+    <div id="filesList" class="filelist"></div>
+    <div id="filesDiag" class="diag"></div>
+    <button id="filesSysBtn" class="ghost slim" type="button"><span id="sysPickerLbl">متصفح النظام</span></button>
+  </section>
+
+  <section id="s-list" class="screen">
+    <button class="back" data-go="recv" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="listTitle">اختار الفيديو</h2>
+    <p id="listSub" class="sub center">المرسل باعت أكتر من فيديو</p>
+    <div id="pickList" class="filelist"></div>
+  </section>
+</main>
+
+<div id="bridgeErr" class="banner" onclick="this.classList.remove('on')">حصل خطأ داخلي. اقفل التطبيق وافتحه تاني، ولو كمّل قوللي.</div>
+<div id="overlay" class="overlay">
+  <div class="spinner"></div>
+  <div id="ovText" class="ovtext">جاري الاتصال…</div>
+  <button id="ovCancel" class="ghost small" type="button">إلغاء</button>
+</div>
+<div id="toast" class="toast"></div>
+<div id="manualPanel" style="display:none;position:fixed;inset:0;z-index:90;background:rgba(5,8,22,.96);flex-direction:column;justify-content:center;gap:12px;padding:22px">
+  <h2 id="manualTitle" style="margin:0"></h2>
+  <p id="manualBody" class="sub" style="margin:0"></p>
+  <div id="manualCreds" style="display:none;background:#0e1633;border-radius:16px;padding:14px;line-height:1.7"></div>
+  <button id="manualLoc" class="ghost" type="button" style="display:none"><span id="manualLocLbl"></span></button>
+  <button id="manualWifi" class="ghost" type="button"><span id="manualWifiLbl"></span></button>
+  <button id="manualDone" class="cta" type="button"><span id="manualDoneLbl"></span></button>
+  <button id="manualRetry" class="ghost" type="button"><span id="manualRetryLbl"></span></button>
+  <button id="manualCancel" class="linkbtn" type="button"><span>×</span></button>
+</div>
+<div id="diagPanel" style="display:none;position:fixed;inset:0;z-index:99;background:#050816;flex-direction:column;padding:14px;direction:ltr">
+  <pre id="diagText" style="flex:1;overflow:auto;margin:0;color:#9fb3ff;font-size:10px;line-height:1.35;white-space:pre-wrap;word-break:break-all"></pre>
+  <button id="diagDump" type="button" style="margin-top:8px;padding:12px;border-radius:14px;border:1px solid #556;background:#1a3a2a;color:#fff;font-size:14px">Save a sender frame in 8 s (switch to the shared app, wait, reopen panel)</button>
+  <button id="diagClose" type="button" style="margin-top:8px;padding:12px;border-radius:14px;border:1px solid #556;background:#111a3a;color:#fff;font-size:14px">Close</button>
+</div>
+<script src="app.js"></script>
+<div id="verTag" style="position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;color:#cfd8ff;pointer-events:none;z-index:50"></div>
+<script>setTimeout(function(){try{var i=JSON.parse(Wotchz.init());document.getElementById('verTag').textContent='watchz v'+i.version;}catch(e){}},400);</script>
+</body>
+</html>
