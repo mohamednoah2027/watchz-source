@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>watchz</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.72);text-align:center;padding:24px}
+#btn{font-size:22px;padding:16px 36px;border-radius:14px;border:0;background:#2e7dff;color:#fff}
+#msg{font-size:17px;opacity:.9;max-width:520px}
+#st{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline-start:10px;font-size:13px;opacity:.7}
+</style></head><body>
+<canvas id="cv" width="16" height="9"></canvas>
+<div id="st"></div>
+<div id="ov"><div style="font-size:28px;font-weight:600">watchz</div><div id="msg">اضغط للمشاهدة</div><button id="btn">ابدأ المشاهدة</button></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx2=cv.getContext("2d"),ov=$("ov"),msg=$("msg"),st=$("st");
+const Q=new URLSearchParams(location.search);
+const AUTO=Q.get("auto")==="1", REPORT=Q.get("report")==="1";
+// link format: https://host/#room~viewerToken~key   (key optional, base64url AES-GCM key; never sent to the server)
+const H=decodeURIComponent(location.hash.slice(1)).split("~");
+const ROOM=H[0],TOKEN=H[1],KEYB64=H[2]||"";
+const stats={frames:0,decoded:0,keys:0,errors:0,drops:0,audio:0,w:0,h:0,status:"",lastErr:""};
+function rep(extra){ if(!REPORT)return; try{fetch("/report?"+encodeURIComponent(JSON.stringify({...stats,...extra})))}catch(e){} }
+function show(t,btn){msg.textContent=t;$("btn").style.display=btn?"":"none";ov.style.display="flex"}
+function hide(){ov.style.display="none"}
+if(!ROOM||!TOKEN){show("الرابط غير صحيح",false)}
+if(!("VideoDecoder" in window)){show("المتصفح قديم. حدّث iOS إلى 16.4 أو أحدث.",false)}
+else if(!window.isSecureContext){show("الرابط يجب أن يكون https",false)}
+
+let ws=null,dec=null,decCfg="",sps=null,pps=null,curW=0,curH=0,needKey=true,aud=null,audT=0,key=null,chain=Promise.resolve(),pending=null,retry=0,started=false;
+function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function initKey(){ if(KEYB64){ key=await crypto.subtle.importKey("raw",b64u(KEYB64),"AES-GCM",false,["decrypt"]) } }
+async function dcr(p){ if(!key) return p; const iv=p.subarray(0,12); return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,p.subarray(12))) }
+
+function nals(a){ // Annex B -> [{t,d}]
+  const out=[];let i=0,n=a.length,s=-1;
+  while(i+2<n){
+    if(a[i]===0&&a[i+1]===0&&(a[i+2]===1||(a[i+2]===0&&i+3<n&&a[i+3]===1))){
+      const sc=a[i+2]===1?3:4; if(s>=0)out.push(a.subarray(s,i)); s=i+sc; i+=sc;
+    } else i++;
+  }
+  if(s>=0&&s<n)out.push(a.subarray(s,n));
+  return out.map(d=>({t:d[0]&31,d}));
+}
+function avcc(sp,pp){
+  const o=new Uint8Array(11+sp.length+pp.length);let k=0;
+  o[k++]=1;o[k++]=sp[1];o[k++]=sp[2];o[k++]=sp[3];o[k++]=0xFF;o[k++]=0xE1;
+  o[k++]=sp.length>>8;o[k++]=sp.length&255;o.set(sp,k);k+=sp.length;
+  o[k++]=1;o[k++]=pp.length>>8;o[k++]=pp.length&255;o.set(pp,k);
+  return o;
+}
+function toAvcc(list){
+  let n=0;for(const x of list)n+=4+x.d.length;
+  const o=new Uint8Array(n);let k=0;
+  for(const x of list){const l=x.d.length;o[k++]=l>>>24;o[k++]=(l>>>16)&255;o[k++]=(l>>>8)&255;o[k++]=l&255;o.set(x.d,k);k+=l}
+  return o;
+}
+function hex(b){return b.toString(16).padStart(2,"0")}
+function resetDecoder(){ try{dec&&dec.close()}catch(e){} dec=null;decCfg="";needKey=true }
+function reqKey(){ if(ws&&ws.readyState===1)try{ws.send(new Uint8Array([75]))}catch(e){} }
+function ensureDecoder(){
+  if(!sps||!pps)return false;
+  const cs="avc1."+hex(sps[1])+hex(sps[2])+hex(sps[3]);
+  const sig=cs+":"+sps.length+":"+pps.length+":"+sps.join(",").length;
+  if(dec&&decCfg===sig&&dec.state==="configured")return true;
+  resetDecoder();
+  dec=new VideoDecoder({output:f=>{stats.decoded++;if(pending)pending.close();pending=f;requestAnimationFrame(draw)},
+    error:e=>{stats.errors++;stats.lastErr=String(e&&e.message||e);resetDecoder();reqKey();rep({ev:"err"})}});
+  try{dec.configure({codec:cs,description:avcc(sps,pps),optimizeForLatency:true});decCfg=sig;needKey=true;return true}
+  catch(e){stats.errors++;stats.lastErr="cfg:"+e;resetDecoder();return false}
+}
+function draw(){
+  const f=pending;if(!f)return;pending=null;
+  if(cv.width!==f.displayWidth||cv.height!==f.displayHeight){cv.width=f.displayWidth;cv.height=f.displayHeight}
+  ctx2.drawImage(f,0,0);f.close();
+  if(stats.decoded===1||stats.decoded%60===0){ // for the off-device test only
+    let px="";try{const d=ctx2.getImageData(cv.width>>1,cv.height>>1,1,1).data;px=d[0]+","+d[1]+","+d[2]}catch(e){}
+    rep({ev:"frame",cw:cv.width,ch:cv.height,px});
+  }
+  if(ov.style.display!=="none"&&started&&stats.status!=="idle")hide();
+}
+function onConfig(p){
+  const dv=new DataView(p.buffer,p.byteOffset,p.byteLength);
+  const w=dv.getInt32(0),h=dv.getInt32(4);stats.w=w;stats.h=h;
+  const csd=p.subarray(8);
+  if(w!==curW||h!==curH){curW=w;curH=h;resetDecoder()}
+  if(csd.length>0){
+    for(const x of nals(csd)){if(x.t===7)sps=x.d;else if(x.t===8)pps=x.d}
+  } else {sps=null;pps=null;resetDecoder()}
+  needKey=true;
+}
+function onVideo(isKey,p,pts){
+  stats.frames++;
+  const list=nals(p);
+  if(isKey){ for(const x of list){if(x.t===7)sps=x.d;else if(x.t===8)pps=x.d} }
+  if(!ensureDecoder())return;
+  if(isKey){needKey=false;stats.keys++}
+  else if(needKey)return;
+  if(dec.decodeQueueSize>6){stats.drops++;needKey=true;reqKey();return}
+  const vcl=list.filter(x=>x.t!==7&&x.t!==8&&x.t!==9);
+  if(!vcl.length)return;
+  try{dec.decode(new EncodedVideoChunk({type:isKey?"key":"delta",timestamp:Number(pts),data:toAvcc(vcl)}))}
+  catch(e){stats.errors++;stats.lastErr="dec:"+e;resetDecoder();reqKey()}
+}
+function onAudio(p){
+  if(!aud||aud.state!=="running")return;
+  const n=p.length>>2; if(n<=0)return;
+  const dv=new DataView(p.buffer,p.byteOffset,p.byteLength);
+  const b=aud.createBuffer(2,n,44100),l=b.getChannelData(0),r=b.getChannelData(1);
+  for(let i=0;i<n;i++){l[i]=dv.getInt16(i*4,true)/32768;r[i]=dv.getInt16(i*4+2,true)/32768}
+  const now=aud.currentTime;
+  if(audT<now+0.03)audT=now+0.08;           // (re)start with ~80 ms cushion
+  if(audT>now+0.5){stats.drops++;return}     // too far ahead: drop to stay live
+  const s=aud.createBufferSource();s.buffer=b;s.connect(aud.destination);s.start(audT);audT+=b.duration;stats.audio++;
+}
+function onStatus(t){
+  stats.status=t;
+  if(t==="live"){ if(stats.decoded>0)hide() }
+  else if(t==="idle")show("بانتظار بدء البث…",false);
+  else if(t==="hidden")st.textContent="التطبيق مخفي";
+  else if(t==="stopped")show("انتهى البث",false);
+  if(t==="live")st.textContent="";
+}
+function onMsg(buf){
+  const a=new Uint8Array(buf);if(a.length<13)return;
+  const dv=new DataView(buf);const t=a[0];const pts=dv.getBigInt64(1);const len=dv.getUint32(9);
+  const body=a.subarray(13,13+len);
+  if(t===6){onStatus(new TextDecoder().decode(body));return}
+  if(t===0)return;
+  chain=chain.then(async()=>{
+    let p=body;if(t>=1&&t<=4&&key)p=await dcr(body);
+    if(t===1)onConfig(p);else if(t===2)onVideo(true,p,pts);else if(t===3)onVideo(false,p,pts);else if(t===4)onAudio(p);
+  }).catch(e=>{stats.errors++;stats.lastErr="msg:"+e;if(key){show("مفتاح التشفير غير صحيح",false)}});
+}
+function connect(){
+  const proto=location.protocol==="https:"?"wss://":"ws://";
+  ws=new WebSocket(proto+location.host+"/ws?room="+encodeURIComponent(ROOM)+"&token="+encodeURIComponent(TOKEN));
+  ws.binaryType="arraybuffer";
+  ws.onopen=()=>{retry=0;resetDecoder();rep({ev:"open"})};
+  ws.onmessage=e=>onMsg(e.data);
+  ws.onclose=()=>{show("انقطع الاتصال، إعادة المحاولة…",false);const d=Math.min(8000,1000*Math.pow(2,retry++));setTimeout(connect,d)};
+}
+async function start(){
+  if(started)return;started=true;
+  try{aud=new (window.AudioContext||window.webkitAudioContext)({sampleRate:44100});await aud.resume()}catch(e){stats.lastErr="audio:"+e}
+  try{await initKey()}catch(e){show("مفتاح التشفير غير صحيح",false);return}
+  show("جارٍ الاتصال…",false);connect();
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
+}
+$("btn").onclick=start;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started){if(aud&&aud.state==="suspended")aud.resume();reqKey()}});
+if(AUTO&&ROOM&&TOKEN&&"VideoDecoder" in window)start();
+</script></body></html>

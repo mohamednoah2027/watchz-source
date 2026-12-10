@@ -1,0 +1,2 @@
+# Only needed by host/watchz_host.py (AES-GCM encryption).
+cryptography>=42
